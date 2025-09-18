@@ -76,10 +76,28 @@ public class TopDownControls : MonoBehaviour
 
         UnityEngine.Vector2 point = pointAction.ReadValue<UnityEngine.Vector2>();
         if (cam)
-        { 
+        {
+            Ray ray = cam.ScreenPointToRay(screen);
+            //ground plane at y = startY
+            Plane ground = new Plane(UnityEngine.Vector3.up, new UnityEngine.Vector3(0, startY, 0));
+            if (ground.Raycast(ray, out float dist))
+            {
+                Unityengine.Vector3 hit = ray.GetPoint(dist);
+                UnityEngine.Vector3 dir = hit - transform.position;
+                dir.y = 0;
+                if (dir.sqrMagnitude > 0.001f)
+                    transform.rotation = UnityEngine.Quaternion.LookRotation(dir);
 
+            }
             
         }
+
+    }
+
+    void Fire()
+    {
+        if (!projectilePrefab || !firePoint) return;
+        Instantiate(projectilePrefab, firePoint.position, firePoint.rotation);
 
     }
 
